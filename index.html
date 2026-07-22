@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selah</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap');
+  :root{
+    --bg:#F3F0E6;
+    --bg-soft:#FBF9F3;
+    --bg-elevated:#EFE9D8;
+    --card:#FBF9F3;
+    --primary:#C98E5C;
+    --primary-dark:#B47A48;
+    --primary-ink:#FBF9F3;
+    --accent:#8FA37E;
+    --text:#33352E;
+    --muted:#7C7A6E;
+    --border:rgba(51,53,46,0.14);
+    --danger:#B5533F;
+  }
+  *{box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    margin:0;
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    position:relative;
+    min-height:100vh;
+  }
+  h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:600;letter-spacing:.01em;}
+  header{
+    background:transparent;
+    color:var(--text);
+    padding:26px 24px 14px;
+    text-align:center;
+  }
+  header h1{margin:0 0 4px 0;font-size:2rem;font-style:italic;}
+  header p{margin:0;opacity:.75;font-size:.85rem;letter-spacing:.03em;}
+  nav{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:6px;
+    background:transparent;
+    border-bottom:1px solid var(--border);
+    padding:8px 16px 14px;
+  }
+  nav button{
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    opacity:.85;
+    padding:8px 12px;
+    border-radius:20px;
+    cursor:pointer;
+    font-size:.82rem;
+  }
+  nav button.active{
+    background:var(--bg-elevated);
+    color:var(--primary);
+    opacity:1;
+  }
+  main{
+    max-width:760px;
+    margin:0 auto;
+    padding:24px 16px 60px;
+  }
+  section{display:none;}
+  section.visible{display:block;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:20px;
+    margin-bottom:18px;
+  }
+  h2{margin-top:0;color:var(--text);}
+  h3{color:var(--text);margin-bottom:6px;font-family:'Inter',sans-serif;font-weight:600;font-size:1rem;}
+  .muted{color:var(--muted);font-size:.9rem;}
+  button.primary{
+    background:var(--primary);
+    color:var(--primary-ink);
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:.95rem;
+    font-weight:600;
+  }
+  button.primary:hover{background:var(--primary-dark);}
+  button.ghost{
+    background:transparent;
+    border:1px solid var(--border);
+    padding:8px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    color:var(--text);
+  }
+  button.ghost:hover{border-color:var(--primary);color:var(--primary);}
+  input[type=text], input[type=password], input[type=time], textarea, input[type=date]{
+    width:100%;
+    padding:10px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-family:inherit;
+    font-size:.95rem;
+    background:var(--bg-elevated);
+    color:var(--text);
+  }
+  textarea{min-height:90px;resize:vertical;}
+  label{display:block;margin:10px 0 4px;font-size:.9rem;color:var(--muted);}
+  .question{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+  .scale{display:flex;justify-content:space-between;gap:4px;margin-top:6px;}
+  .scale label{
+    flex:1;
+    text-align:center;
+    font-size:.72rem;
+    color:var(--muted);
+    margin:0;
+    cursor:pointer;
+  }
+  .scale input{display:block;margin:0 auto 4px;}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .bar-label{width:170px;font-size:.85rem;flex-shrink:0;}
+  .bar-track{flex:1;background:var(--bg-elevated);border-radius:6px;height:14px;overflow:hidden;}
+  .bar-fill{height:100%;background:var(--primary);border-radius:6px;}
+  .bar-value{width:40px;text-align:right;font-size:.85rem;color:var(--muted);}
+  .entry{border-left:3px solid var(--primary);padding:8px 12px;margin-bottom:10px;background:var(--bg-elevated);border-radius:0 8px 8px 0;}
+  .entry .date{font-size:.75rem;color:var(--muted);}
+  .habit{display:flex;align-items:center;justify-content:space-between;padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;}
+  .habit .streak{font-size:.8rem;color:var(--accent);font-weight:600;}
+  .pill{display:inline-block;padding:4px 10px;border-radius:20px;background:var(--bg-elevated);font-size:.75rem;color:var(--muted);margin-right:6px;}
+  .disclaimer{font-size:.78rem;color:var(--muted);border-top:1px solid var(--border);margin-top:20px;padding-top:12px;}
+  .empty{color:var(--muted);font-style:italic;font-size:.9rem;}
+  .mood-emoji{font-size:1.6rem;cursor:pointer;padding:6px;border-radius:8px;border:2px solid transparent;}
+  .mood-emoji.selected{border-color:var(--primary);background:var(--bg-elevated);}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media (max-width:520px){.grid-2{grid-template-columns:1fr;}}
+  .chat-window{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto;padding:6px 2px;margin-bottom:14px;}
+  .msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:.92rem;white-space:pre-wrap;}
+  .msg.user{align-self:flex-end;background:var(--primary);color:var(--primary-ink);border-bottom-right-radius:4px;}
+  .msg.assistant{align-self:flex-start;background:var(--bg-elevated);color:var(--text);border-bottom-left-radius:4px;}
+  .msg.error{align-self:flex-start;background:rgba(181,83,63,.12);color:var(--danger);}
+  .chat-input-row{display:flex;gap:8px;}
+  .chat-input-row textarea{min-height:44px;flex:1;}
+  code.small{font-size:.8rem;background:var(--bg-elevated);padding:2px 5px;border-radius:4px;}
+  .tip-card{background:linear-gradient(135deg,var(--bg-elevated),var(--card));border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:18px;}
+  .tip-text{font-size:1.05rem;margin:0 0 8px 0;font-family:'Cormorant Garamond',serif;}
+  .tip-source{font-size:.8rem;color:var(--muted);font-style:italic;}
+  .tip-dim-tag{display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:.03em;color:var(--primary);background:var(--bg-elevated);padding:2px 8px;border-radius:20px;margin-bottom:8px;}
+  .dim-filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+  .dim-filters button{background:var(--bg-elevated);border:1px solid var(--border);padding:6px 12px;border-radius:20px;cursor:pointer;font-size:.82rem;color:var(--text);}
+  .dim-filters button.active{background:var(--primary);color:var(--primary-ink);border-color:var(--primary);}
+  .tip-row{border-bottom:1px solid var(--border);padding:12px 0;}
+  .tip-row:last-child{border-bottom:none;}
+  .tip-fav-btn{background:none;border:none;cursor:pointer;font-size:1rem;float:right;color:var(--primary);}
+  #app-shell{display:none;}
+  #auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .auth-card{max-width:380px;width:100%;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:26px;}
+  .auth-card h1{margin:0 0 4px 0;color:var(--text);font-style:italic;}
+  .auth-error{color:var(--danger);font-size:.85rem;margin:6px 0 0;}
+  .sync-status{font-size:.82rem;color:var(--muted);margin:6px 0 12px;}
+  .stat-block{margin-bottom:18px;}
+  .stat-block h3{margin-bottom:8px;}
+  .corr-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:.9rem;}
+
+  /* ---------- Rituel de pause ---------- */
+  .hero-pause{
+    text-align:center;
+    padding:40px 20px;
+    border:1px solid var(--border);
+    border-radius:18px;
+    margin-bottom:18px;
+    background:radial-gradient(circle at 50% 30%, var(--bg-elevated), var(--bg-soft));
+  }
+  .hero-pause h2{font-size:1.7rem;font-style:italic;margin:0 0 8px;}
+  .hero-pause p{color:var(--muted);margin:0 0 20px;}
+  .btn-pause{
+    background:var(--primary);
+    color:var(--primary-ink);
+    border:none;
+    padding:14px 30px;
+    border-radius:30px;
+    font-size:1rem;
+    font-weight:600;
+    cursor:pointer;
+    font-family:'Cormorant Garamond',serif;
+    letter-spacing:.03em;
+  }
+  .btn-pause:hover{background:var(--primary-dark);}
+  #pause-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(6,10,20,.94);
+    z-index:1000;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  #pause-overlay.visible{display:flex;}
+  .pause-box{max-width:440px;width:100%;text-align:center;color:var(--text);}
+  .breath-circle{
+    width:160px;height:160px;border-radius:50%;
+    border:1px solid var(--accent);
+    background:radial-gradient(circle, rgba(143,163,126,.22), transparent 70%);
+    margin:0 auto 24px;
+    transition:transform 4s ease-in-out;
+    transform:scale(.7);
+  }
+  .breath-circle.inhale{transform:scale(1.15);}
+  .breath-label{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem;margin-bottom:6px;min-height:1.6em;}
+  .pause-question{font-family:'Cormorant Garamond',serif;font-size:1.25rem;margin:20px 0;line-height:1.5;}
+  .pause-verse{font-style:italic;color:var(--accent);font-size:.95rem;margin:14px 0;border-left:2px solid var(--accent);padding-left:12px;text-align:left;}
+  .pause-step{display:none;}
+  .pause-step.visible{display:block;}
+  #pause-close{position:absolute;top:20px;right:24px;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;}
+
+  .accueil-greeting{margin:0 0 6px;letter-spacing:.08em;text-transform:uppercase;font-size:.72rem;color:var(--muted);}
+  .snapshot-strip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+  .snapshot-chip{flex:1;min-width:150px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;text-align:center;}
+  .snapshot-chip .snapshot-value{font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--primary);display:block;margin-bottom:2px;}
+  .snapshot-chip .snapshot-label{font-size:.72rem;color:var(--muted);}
+  .section-intro{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;color:var(--text);margin:0 0 14px;opacity:.9;}
+</style>
+</head>
+<body>
+
+<div id="auth-screen">
+  <div class="auth-card" id="auth-card-login">
+    <h1>🕊️ Selah</h1>
+    <p class="muted" style="margin-top:0;">Connecte-toi pour accéder à ton espace (accès sur invitation).</p>
+    <label>Email</label>
+    <input type="text" id="auth-email" placeholder="toi@exemple.com">
+    <label>Mot de passe</label>
+    <input type="text" id="auth-password" placeholder="Mot de passe">
+    <br><br>
+    <button class="primary" onclick="authSignIn()">Se connecter</button>
+    <p id="auth-error" class="auth-error" style="display:none;"></p>
+    <p class="muted" style="font-size:.78rem;margin-top:16px;">Pas encore de compte ? Demande une invitation à l'administrateur de l'appli.</p>
+  </div>
+  <div class="auth-card" id="auth-card-setup" style="display:none;">
+    <h1>🕊️ Selah</h1>
+    <p class="muted" style="margin-top:0;">Configuration à terminer avant de pouvoir se connecter.</p>
+    <p style="font-size:.9rem;">Le projet Supabase n'est pas encore relié à cette appli (les valeurs <code class="small">SUPABASE_URL</code> / <code class="small">SUPABASE_ANON_KEY</code> sont toujours des exemples dans le code).</p>
+    <p style="font-size:.9rem;">Suis les étapes 1 à 3 du fichier <code class="small">GUIDE-DEPLOIEMENT.md</code> fourni avec le projet : créer le projet Supabase, exécuter le script SQL, puis coller tes deux clés dans <code class="small">index.html</code>.</p>
+  </div>
+</div>
+
+<div id="app-shell">
+
+<header>
+  <h1>🕊️ Selah</h1>
+  <p>Pause. Réfléchis. Avance. — humeur, journal, TCC, habitudes &amp; réflexion</p>
+</header>
+
+<nav id="nav">
+  <button data-target="accueil" class="active">Accueil</button>
+  <button data-target="conseils">💡 Conseils</button>
+  <button data-target="test">Test de profil</button>
+  <button data-target="programme">Mon programme</button>
+  <button data-target="humeur">Humeur</button>
+  <button data-target="journal">Journal</button>
+  <button data-target="tcc">Exercices TCC</button>
+  <button data-target="habitudes">Habitudes</button>
+  <button data-target="stats">📊 Stats</button>
+  <button data-target="reflexion">Réflexion</button>
+  <button data-target="livie">💬 Selah</button>
+  <button data-target="reglages">⚙️ Réglages</button>
+</nav>
+
+<div id="pause-overlay">
+  <button id="pause-close" onclick="closePause()" aria-label="Fermer">×</button>
+  <div class="pause-box">
+
+    <div class="pause-step visible" id="pause-step-breathe">
+      <div class="breath-circle" id="breath-circle"></div>
+      <div class="breath-label" id="breath-label">Inspire…</div>
+      <p class="muted">Trois respirations, rien d'autre à faire.</p>
+    </div>
+
+    <div class="pause-step" id="pause-step-question">
+      <p class="pause-question" id="pause-question-text"></p>
+      <p class="pause-verse" id="pause-verse-text" style="display:none;"></p>
+      <textarea id="pause-answer" placeholder="(Facultatif) Note ce qui te vient…"></textarea>
+      <br><br>
+      <button class="btn-pause" onclick="pauseNextStep()">Continuer →</button>
+    </div>
+
+    <div class="pause-step" id="pause-step-action">
+      <p class="pause-question" id="pause-action-text"></p>
+      <br>
+      <button class="btn-pause" onclick="pauseGoAction()" id="pause-action-btn">Y aller →</button>
+      <br><br>
+      <button class="ghost" onclick="closePause()">Terminer la pause</button>
+    </div>
+
+  </div>
+</div>
+
+<main>
+
+  <!-- ACCUEIL -->
+  <section id="accueil" class="visible">
+    <div class="hero-pause">
+      <p class="accueil-greeting" id="accueil-greeting"></p>
+      <h2>Selah</h2>
+      <p>Arrête-toi. Respire. Un instant pour toi.</p>
+      <button class="btn-pause" onclick="startPause()">Prendre une pause →</button>
+    </div>
+
+    <div class="snapshot-strip" id="snapshot-strip"></div>
+
+    <div id="orientation-card"></div>
+    <div class="card tip-card" id="tip-of-day-home"></div>
+
+    <div class="card">
+      <h3>À propos de Selah</h3>
+      <p class="muted">Selah — un mot des Psaumes qui invite à s'arrêter et réfléchir avant d'avancer. Cette appli en fait un rituel quotidien : une pause, une question, un petit pas. Le reste (humeur, journal, TCC, habitudes) n'est là que pour nourrir cette pause.</p>
+      <p>
+        <span class="pill">Suivi d'humeur</span>
+        <span class="pill">Journal personnel</span>
+        <span class="pill">Exercices TCC</span>
+        <span class="pill">Programmes ciblés</span>
+        <span class="pill">Suivi d'habitudes</span>
+        <span class="pill">Espace de réflexion</span>
+      </p>
+      <button class="ghost" onclick="goTo('test')">Découvrir mon profil →</button>
+    </div>
+    <div class="disclaimer">Cette appli est un outil d'auto-réflexion et ne remplace pas un avis professionnel. En cas de mal-être important ou durable, parle à un professionnel de santé.</div>
+  </section>
+
+  <!-- CONSEILS -->
+  <section id="conseils">
+    <div class="card tip-card" id="tip-of-day-full"></div>
+    <div class="card">
+      <h2>Banque de conseils</h2>
+      <p class="section-intro">Une pause vaut mieux qu'un conseil de plus : prends celui-ci comme une invitation à réfléchir, pas comme une tâche à cocher.</p>
+      <p class="muted">Des techniques concrètes inspirées d'ouvrages de référence en développement personnel (paraphrasées, pas des citations).</p>
+      <div class="dim-filters" id="dim-filters"></div>
+      <div id="tips-list"></div>
+    </div>
+    <div class="card">
+      <h3>⭐ Mes favoris</h3>
+      <div id="tips-favoris"></div>
+    </div>
+  </section>
+
+  <!-- TEST -->
+  <section id="test">
+    <div class="card">
+      <h2>Test de profil</h2>
+      <p class="section-intro">Prends une minute pour t'arrêter et regarder honnêtement où tu en es, sans te juger.</p>
+      <p class="muted">Réponds spontanément, sur une échelle de 1 (pas du tout d'accord) à 5 (tout à fait d'accord).</p>
+      <form id="quiz-form"></form>
+      <button class="primary" onclick="submitQuiz()">Voir mon profil</button>
+      <p id="quiz-error" class="muted" style="color:var(--danger);display:none;">Merci de répondre à toutes les questions.</p>
+    </div>
+    <div class="card" id="resultats" style="display:none;">
+      <h2>Ton profil</h2>
+      <div id="bars"></div>
+      <button class="primary" onclick="goTo('programme')">Voir mon programme personnalisé →</button>
+    </div>
+  </section>
+
+  <!-- PROGRAMME -->
+  <section id="programme">
+    <div class="card" id="programme-content">
+      <h2>Mon programme (4 semaines)</h2>
+      <p class="section-intro">Pas de course : juste une priorité à la fois, pour avancer sans te disperser.</p>
+      <p class="empty">Fais d'abord le test de profil pour générer ton programme personnalisé.</p>
+    </div>
+  </section>
+
+  <!-- HUMEUR -->
+  <section id="humeur">
+    <div class="card">
+      <h2>Suivi d'humeur</h2>
+      <p class="section-intro">Pas besoin de te justifier : juste observer où tu en es, là, maintenant.</p>
+      <label>Comment te sens-tu aujourd'hui ?</label>
+      <div id="mood-picker" style="display:flex;gap:8px;margin:10px 0;">
+        <span class="mood-emoji" data-v="1">😞</span>
+        <span class="mood-emoji" data-v="2">🙁</span>
+        <span class="mood-emoji" data-v="3">😐</span>
+        <span class="mood-emoji" data-v="4">🙂</span>
+        <span class="mood-emoji" data-v="5">😄</span>
+      </div>
+      <label>Note (optionnel)</label>
+      <textarea id="mood-note" placeholder="Qu'est-ce qui explique cette humeur ?"></textarea>
+      <br><br>
+      <button class="primary" onclick="saveMood()">Enregistrer</button>
+    </div>
+    <div class="card tip-card" id="humeur-insight"></div>
+    <div class="card">
+      <h3>Historique</h3>
+      <div id="mood-chart"></div>
+      <div id="mood-list"></div>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section id="journal">
+    <div class="card">
+      <h2>Journal personnel</h2>
+      <p class="section-intro">Écris comme on souffle : sans chercher les bons mots, juste pour te faire de la place.</p>
+      <textarea id="journal-text" placeholder="Écris librement ce que tu as en tête..."></textarea>
+      <br><br>
+      <button class="primary" onclick="saveJournal()">Enregistrer l'entrée</button>
+    </div>
+    <div class="card" id="journal-nudge" style="display:none;"></div>
+    <div class="card">
+      <h3>Entrées précédentes</h3>
+      <div id="journal-list"></div>
+    </div>
+  </section>
+
+  <!-- TCC -->
+  <section id="tcc">
+    <div class="card tip-card">
+      <h3>🧭 Comment faire ?</h3>
+      <p class="muted" style="margin-top:0;">Pas besoin d'être doué en écriture. Un exemple concret :</p>
+      <p class="muted"><strong>Situation :</strong> "Mon manager n'a pas répondu à mon message depuis 2 jours."<br>
+      <strong>Pensée automatique :</strong> "Il est déçu de mon travail."<br>
+      <strong>Émotion :</strong> anxiété 70%<br>
+      <strong>Pour :</strong> "Il ne m'a pas fait de retour positif récemment."<br>
+      <strong>Contre :</strong> "Il est en déplacement cette semaine, ça n'a peut-être rien à voir avec moi."<br>
+      <strong>Pensée alternative :</strong> "Il est probablement juste occupé, je lui redemande demain."</p>
+      <button class="ghost" onclick="goToLivieWithPrompt('Je veux faire un exercice de restructuration cognitive (TCC) mais je ne sais pas par où commencer. Peux-tu me guider pas à pas, en me posant une question à la fois ?')">Besoin d'aide ? Demander à Selah de te guider pas à pas</button>
+    </div>
+    <div class="card">
+      <h2>Restructuration cognitive (TCC)</h2>
+      <p class="muted">Quand une pensée négative t'envahit, ce cadre t'aide à prendre du recul.</p>
+      <label>Situation</label>
+      <input type="text" id="tcc-situation" placeholder="Que s'est-il passé ?">
+      <label>Pensée automatique</label>
+      <input type="text" id="tcc-pensee" placeholder="Qu'as-tu pensé sur le moment ?">
+      <label>Émotion ressentie et intensité (0-100)</label>
+      <input type="text" id="tcc-emotion" placeholder="Ex : anxiété 70%">
+      <div class="grid-2">
+        <div>
+          <label>Arguments pour cette pensée</label>
+          <textarea id="tcc-pour"></textarea>
+        </div>
+        <div>
+          <label>Arguments contre cette pensée</label>
+          <textarea id="tcc-contre"></textarea>
+        </div>
+      </div>
+      <label>Pensée alternative, plus équilibrée</label>
+      <textarea id="tcc-alternative"></textarea>
+      <br>
+      <button class="primary" onclick="saveTcc()">Enregistrer l'exercice</button>
+    </div>
+    <div class="card">
+      <h3>Exercices précédents</h3>
+      <div id="tcc-list"></div>
+    </div>
+  </section>
+
+  <!-- HABITUDES -->
+  <section id="habitudes">
+    <div class="card">
+      <h2>Suivi d'habitudes</h2>
+      <p class="section-intro">Une habitude, c'est une pause qui se répète assez souvent pour devenir un appui.</p>
+      <p class="muted">Choisis une habitude simple à la fois. Coche-la chaque jour et regarde ta série grandir.</p>
+      <input type="text" id="habit-name" placeholder="Ex : 10 minutes de marche">
+      <br><br>
+      <button class="primary" onclick="addHabit()">Ajouter l'habitude</button>
+    </div>
+    <div class="card tip-card" id="habitudes-insight"></div>
+    <div class="card">
+      <h3>Mes habitudes</h3>
+      <div id="habit-list"></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section id="stats">
+    <div class="card">
+      <h2>📊 Statistiques</h2>
+      <p class="muted">Des tendances calculées à partir de tes données enregistrées. Plus tu as d'historique, plus c'est parlant.</p>
+      <div id="stats-content"></div>
+    </div>
+  </section>
+
+  <!-- REFLEXION -->
+  <section id="reflexion">
+    <div class="card">
+      <h2>Espace de réflexion</h2>
+      <p class="section-intro">Le prolongement naturel d'une pause : une question, sans pression de bien répondre.</p>
+      <p class="muted">Une question guidée par jour pour réfléchir sans pression. Pour un vrai échange interactif avec l'IA, va dans l'onglet 💬 Selah.</p>
+      <p id="reflexion-prompt" style="font-weight:600;font-size:1.05rem;"></p>
+      <button class="ghost" onclick="newPrompt()">🔄 Nouvelle question</button>
+      <br><br>
+      <textarea id="reflexion-text" placeholder="Écris ta réponse..."></textarea>
+      <br><br>
+      <button class="primary" onclick="saveReflexion()">Enregistrer</button>
+    </div>
+    <div class="card" id="reflexion-nudge" style="display:none;"></div>
+    <div class="card">
+      <h3>Réflexions précédentes</h3>
+      <div id="reflexion-list"></div>
+    </div>
+  </section>
+
+  <!-- LIVIE CHAT -->
+  <section id="livie">
+    <div class="card">
+      <h2>💬 Discuter avec Selah</h2>
+      <p class="section-intro">Selah ne se précipite jamais vers une solution : elle invite d'abord à regarder les choses en face.</p>
+      <div id="chat-window" class="chat-window"></div>
+      <div class="chat-input-row">
+        <textarea id="chat-input" placeholder="Écris ton message à Selah..."></textarea>
+        <button class="primary" onclick="sendChat()">Envoyer</button>
+      </div>
+      <p class="muted" style="margin-top:10px;">Selah connaît ton profil, ton humeur récente, ton journal et tes habitudes pour te répondre de façon personnalisée.</p>
+    </div>
+  </section>
+
+  <!-- REGLAGES -->
+  <section id="reglages">
+    <div class="card">
+      <h2>⚙️ Réglages</h2>
+      <h3>Compte</h3>
+      <p id="account-info" class="muted"></p>
+      <button class="ghost" onclick="authSignOut()">Se déconnecter</button>
+    </div>
+    <div class="card">
+      <h3>☁️ Synchronisation</h3>
+      <p class="muted">Tes données sont automatiquement sauvegardées dans le cloud à chaque enregistrement, et récupérées à la connexion — pratique pour retrouver ton espace sur un autre appareil.</p>
+      <p id="sync-status" class="sync-status">—</p>
+      <button class="ghost" onclick="manualSync()">🔄 Synchroniser maintenant</button>
+    </div>
+    <div class="card">
+      <h3>🕊️ Pensée biblique pendant la pause</h3>
+      <p class="muted">Le nom "Selah" vient des Psaumes et invite à s'arrêter. Si tu le souhaites, une courte pensée biblique (traduction Segond 1910, domaine public) peut s'afficher pendant le rituel de pause. Désactivé par défaut.</p>
+      <button class="ghost" onclick="toggleVerseSetting()" id="verse-toggle-btn"></button>
+    </div>
+    <div class="card">
+      <h3>🔔 Rappel quotidien</h3>
+      <p class="muted">Reçois une notification à une heure fixe pour penser à noter ton humeur ou écrire dans ton journal. Fonctionne tant que cet onglet Selah reste ouvert dans ton navigateur (ce n'est pas une notification push qui arrive appli fermée).</p>
+      <label>Heure du rappel</label>
+      <input type="time" id="reminder-time">
+      <br><br>
+      <button class="primary" onclick="enableReminder()">Activer</button>
+      <button class="ghost" onclick="disableReminder()">Désactiver</button>
+      <p id="reminder-status" class="muted"></p>
+    </div>
+    <div class="card">
+      <h3>Exporter mes données</h3>
+      <p class="muted">Télécharge un fichier avec toutes tes données (profil, humeur, journal, TCC, habitudes, réflexions). Utile pour faire un vrai bilan avec Claude dans le chat, ou pour garder une sauvegarde.</p>
+      <button class="ghost" onclick="exportData()">⬇️ Exporter en JSON</button>
+      <button class="ghost" onclick="exportPdf()">📄 Exporter mon bilan en PDF</button>
+    </div>
+  </section>
+
+</main>
+
+</div><!-- /#app-shell -->
+
+<script>
+/* ---------- Configuration Supabase ----------
+   Remplace ces deux valeurs par celles de TON projet Supabase
+   (Project Settings → API dans le dashboard Supabase). */
+const SUPABASE_URL = 'https://VOTRE-PROJET.supabase.co';
+const SUPABASE_ANON_KEY = 'VOTRE_CLE_ANON_PUBLIQUE';
+const supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentSession = null;
+
+/* ---------- Authentification ---------- */
+async function authSignIn(){
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const errEl = document.getElementById('auth-error');
+  errEl.style.display = 'none';
+  if(!email || !password){ errEl.textContent = 'Renseigne ton email et ton mot de passe.'; errEl.style.display='block'; return; }
+  const { data, error } = await supa.auth.signInWithPassword({ email, password });
+  if(error){ errEl.textContent = 'Connexion refusée : ' + error.message; errEl.style.display='block'; return; }
+  currentSession = data.session;
+  await onAuthenticated();
+}
+async function authSignOut(){
+  await supa.auth.signOut();
+  currentSession = null;
+  document.getElementById('app-shell').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+async function onAuthenticated(){
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'block';
+  await syncPullAll();
+  initApp();
+  renderAccountInfo();
+}
+
+/* ---------- Rituel de pause ---------- */
+const verses = [
+  { text: "Arrête-toi, et sache que je suis Dieu.", ref: "Psaume 46.10 (Segond 1910)" },
+  { text: "C'est en toi, Éternel, que je cherche un refuge.", ref: "Psaume 71.1 (Segond 1910)" },
+  { text: "Recommande ton sort à l'Éternel, et il te soutiendra.", ref: "Psaume 55.23 (Segond 1910)" },
+  { text: "Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos.", ref: "Matthieu 11.28 (Segond 1910)" },
+  { text: "L'Éternel est mon berger : je ne manquerai de rien.", ref: "Psaume 23.1 (Segond 1910)" }
+];
+let breathTimer = null;
+let breathCount = 0;
+function logPause(){
+  const log = load('liven_pauses', []);
+  log.push(todayStr());
+  save('liven_pauses', log);
+}
+function startPause(){
+  logPause();
+  document.getElementById('pause-overlay').classList.add('visible');
+  document.querySelectorAll('.pause-step').forEach(s=>s.classList.remove('visible'));
+  document.getElementById('pause-step-breathe').classList.add('visible');
+  breathCount = 0;
+  runBreathCycle();
+}
+function runBreathCycle(){
+  const circle = document.getElementById('breath-circle');
+  const label = document.getElementById('breath-label');
+  if(breathCount >= 3){
+    showPauseQuestion();
+    return;
+  }
+  circle.classList.add('inhale');
+  label.textContent = 'Inspire…';
+  breathTimer = setTimeout(()=>{
+    circle.classList.remove('inhale');
+    label.textContent = 'Expire…';
+    breathTimer = setTimeout(()=>{
+      breathCount++;
+      runBreathCycle();
+    }, 4000);
+  }, 4000);
+}
+function showPauseQuestion(){
+  document.querySelectorAll('.pause-step').forEach(s=>s.classList.remove('visible'));
+  document.getElementById('pause-step-question').classList.add('visible');
+  const q = prompts[Math.floor(Math.random()*prompts.length)];
+  document.getElementById('pause-question-text').textContent = q;
+  document.getElementById('pause-question-text').dataset.current = q;
+  document.getElementById('pause-answer').value = '';
+  const verseEl = document.getElementById('pause-verse-text');
+  if(localStorage.getItem('liven_show_verse') === '1'){
+    const v = verses[Math.floor(Math.random()*verses.length)];
+    verseEl.textContent = '« ' + v.text + ' » — ' + v.ref;
+    verseEl.style.display = 'block';
+  } else {
+    verseEl.style.display = 'none';
+  }
+}
+function pauseNextStep(){
+  const answer = document.getElementById('pause-answer').value.trim();
+  if(answer){
+    const q = document.getElementById('pause-question-text').dataset.current;
+    const entries = load('liven_reflexions', []);
+    entries.push({date: todayStr(), prompt:q, text:answer});
+    save('liven_reflexions', entries);
+    if(typeof renderReflexions === 'function') renderReflexions();
+  }
+  document.querySelectorAll('.pause-step').forEach(s=>s.classList.remove('visible'));
+  document.getElementById('pause-step-action').classList.add('visible');
+  const suggestion = pickPauseAction();
+  document.getElementById('pause-action-text').textContent = suggestion.message;
+  document.getElementById('pause-action-btn').textContent = suggestion.label + ' →';
+  document.getElementById('pause-action-btn').dataset.action = suggestion.action;
+}
+function pickPauseAction(){
+  const moods = load('liven_moods', []);
+  const journal = load('liven_journal', []);
+  const habits = load('liven_habits', []);
+  const today = todayStr();
+  const moodToday = moods.find(m=>m.date===today);
+  if(!moodToday){
+    return { message: "Envie de noter ton humeur du jour ?", label: "Noter mon humeur", action: "humeur" };
+  }
+  const lastJournalDate = journal.length ? journal[journal.length-1].date : null;
+  const daysSinceJournal = lastJournalDate ? Math.floor((new Date(today)-new Date(lastJournalDate))/86400000) : null;
+  if(daysSinceJournal === null || daysSinceJournal >= 3){
+    return { message: "Une petite entrée dans ton journal aujourd'hui ?", label: "Ouvrir mon journal", action: "journal" };
+  }
+  const hasActiveHabit = habits.some(h=>computeStreak(h.dates) > 0);
+  if(!hasActiveHabit && habits.length){
+    return { message: "Envie de marquer une habitude aujourd'hui ?", label: "Voir mes habitudes", action: "habitudes" };
+  }
+  return { message: "Envie de poursuivre avec Selah ?", label: "Discuter avec Selah", action: "livie" };
+}
+function pauseGoAction(){
+  const target = document.getElementById('pause-action-btn').dataset.action;
+  closePause();
+  if(target) goTo(target);
+}
+function closePause(){
+  clearTimeout(breathTimer);
+  document.getElementById('pause-overlay').classList.remove('visible');
+  renderSnapshot();
+}
+
+/* ---------- Accueil : salutation & aperçu ---------- */
+function renderGreeting(){
+  const el = document.getElementById('accueil-greeting');
+  if(!el) return;
+  const h = new Date().getHours();
+  const g = h < 5 ? "Il est tard" : h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir";
+  el.textContent = g;
+}
+function renderSnapshot(){
+  const el = document.getElementById('snapshot-strip');
+  if(!el) return;
+  const today = new Date();
+  const pauses = load('liven_pauses', []).filter(d=>{
+    const days = Math.floor((today - new Date(d)) / 86400000);
+    return days >= 0 && days < 7;
+  }).length;
+  const moods = load('liven_moods', []).slice(-7);
+  const moodAvg = moods.length ? (moods.reduce((s,m)=>s+m.value,0)/moods.length).toFixed(1) : '—';
+  const habits = load('liven_habits', []);
+  const bestStreak = habits.length ? Math.max(...habits.map(h=>computeStreak(h.dates))) : 0;
+  el.innerHTML = `
+    <div class="snapshot-chip"><span class="snapshot-value">${pauses}</span><span class="snapshot-label">pause(s) cette semaine</span></div>
+    <div class="snapshot-chip"><span class="snapshot-value">${moodAvg}${moodAvg!=='—' ? '/5' : ''}</span><span class="snapshot-label">humeur moyenne (7 j)</span></div>
+    <div class="snapshot-chip"><span class="snapshot-value">${bestStreak}</span><span class="snapshot-label">meilleure série d'habitude</span></div>
+  `;
+}
+
+/* ---------- Navigation ---------- */
+function goTo(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('visible'));
+  document.getElementById(id).classList.add('visible');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active', b.dataset.target===id));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click', ()=>goTo(b.dataset.target)));
+
+/* ---------- Storage helpers ---------- */
+function load(key, fallback){
+  try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+function save(key, value){
+  localStorage.setItem(key, JSON.stringify(value));
+  syncPush(key, value);
+}
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+/* ---------- Synchronisation cloud (Supabase) ----------
+   Chaque clé liven_* est répliquée dans la table app_data (user_id, key, value, updated_at).
+   Le localStorage reste la copie "rapide" utilisée par toute l'appli ; Supabase sert de sauvegarde
+   et de pont entre appareils. */
+const SYNCED_KEYS = ['liven_profile','liven_moods','liven_journal','liven_tcc','liven_habits','liven_reflexions','liven_chat','liven_favoris_conseils','liven_reminder_time','liven_show_verse','liven_pauses'];
+
+async function syncPush(key, value){
+  if(!currentSession || !SYNCED_KEYS.includes(key)) return;
+  try{
+    await supa.from('app_data').upsert({
+      user_id: currentSession.user.id,
+      key,
+      value,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id,key' });
+    setSyncStatus('Dernière synchro : ' + new Date().toLocaleTimeString());
+  }catch(e){
+    setSyncStatus('Synchro impossible (hors ligne ?) — tes données restent sur cet appareil.');
+  }
+}
+async function syncPullAll(){
+  if(!currentSession) return;
+  try{
+    const { data, error } = await supa.from('app_data').select('key,value').eq('user_id', currentSession.user.id);
+    if(error) throw error;
+    (data || []).forEach(row => {
+      localStorage.setItem(row.key, JSON.stringify(row.value));
+    });
+    setSyncStatus('Synchronisé depuis le cloud à ' + new Date().toLocaleTimeString());
+  }catch(e){
+    setSyncStatus("Pas de connexion au cloud pour l'instant — utilisation des données locales.");
+  }
+}
+function setSyncStatus(msg){
+  const el = document.getElementById('sync-status');
+  if(el) el.textContent = msg;
+}
+async function manualSync(){
+  setSyncStatus('Synchronisation en cours…');
+  await syncPullAll();
+  initApp();
+}
+function renderAccountInfo(){
+  const el = document.getElementById('account-info');
+  if(!el || !currentSession) return;
+  el.textContent = 'Connecté en tant que ' + currentSession.user.email;
+}
+
+/* ---------- Quiz ---------- */
+const questions = [
+  {text:"Je me sens globalement de bonne humeur ces derniers temps.", dim:"humeur", reverse:false},
+  {text:"Je me sens souvent stressé(e) ou anxieux(se).", dim:"humeur", reverse:true},
+  {text:"J'ai de l'énergie pour mes activités quotidiennes.", dim:"humeur", reverse:false},
+  {text:"Je remets souvent à plus tard des tâches importantes.", dim:"procrastination", reverse:true},
+  {text:"J'ai du mal à commencer une tâche même quand je sais qu'elle est importante.", dim:"procrastination", reverse:true},
+  {text:"Je respecte généralement les délais que je me fixe.", dim:"procrastination", reverse:false},
+  {text:"Je me sens globalement satisfait(e) de qui je suis.", dim:"estime", reverse:false},
+  {text:"J'ai tendance à être très critique envers moi-même.", dim:"estime", reverse:true},
+  {text:"Je me sens capable d'atteindre mes objectifs.", dim:"estime", reverse:false},
+  {text:"J'arrive à maintenir de bonnes habitudes sur la durée.", dim:"habitudes", reverse:false},
+  {text:"J'ai du mal à être régulier(ère) dans mes routines.", dim:"habitudes", reverse:true},
+  {text:"Je me sens organisé(e) dans mon quotidien.", dim:"habitudes", reverse:false},
+];
+const dimLabels = {humeur:"Humeur & énergie", procrastination:"Gestion de la procrastination", estime:"Estime de soi", habitudes:"Régularité des habitudes"};
+
+function renderQuiz(){
+  const form = document.getElementById('quiz-form');
+  form.innerHTML = questions.map((q,i)=>`
+    <div class="question">
+      <div>${i+1}. ${q.text}</div>
+      <div class="scale">
+        ${[1,2,3,4,5].map(v=>`<label>${v===1?"Pas du tout d'accord":v===5?"Tout à fait d'accord":''}<br><input type="radio" name="q${i}" value="${v}"></label>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+renderQuiz();
+
+function submitQuiz(){
+  const reponses = [];
+  for(let i=0;i<questions.length;i++){
+    const checked = document.querySelector(`input[name="q${i}"]:checked`);
+    if(!checked){ document.getElementById('quiz-error').style.display='block'; return; }
+    reponses.push(parseInt(checked.value,10));
+  }
+  document.getElementById('quiz-error').style.display='none';
+
+  const dims = {humeur:[], procrastination:[], estime:[], habitudes:[]};
+  questions.forEach((q,i)=>{
+    let v = reponses[i];
+    if(q.reverse) v = 6 - v;
+    dims[q.dim].push(v);
+  });
+  const scores = {};
+  for(const d in dims){
+    const avg = dims[d].reduce((a,b)=>a+b,0)/dims[d].length;
+    scores[d] = Math.round((avg-1)/4*100);
+  }
+  save('liven_profile', {scores, date: todayStr()});
+  renderResultats(scores);
+  renderProgramme(scores);
+  document.getElementById('resultats').style.display='block';
+  renderOrientation();
+}
+
+function renderResultats(scores){
+  const bars = document.getElementById('bars');
+  bars.innerHTML = Object.entries(scores).map(([dim,val])=>`
+    <div class="bar-row">
+      <div class="bar-label">${dimLabels[dim]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${val}%"></div></div>
+      <div class="bar-value">${val}</div>
+    </div>
+  `).join('');
+}
+
+/* ---------- Programme ---------- */
+const modules = {
+  humeur: {titre:"Humeur & énergie", contenu:"Note ton humeur au moins une fois par jour dans l'onglet Humeur. Repère ce qui déclenche les baisses de moral et identifie une petite action qui t'aide à remonter (marche, musique, appel à un proche)."},
+  procrastination: {titre:"Gestion de la procrastination", contenu:"Découpe tes tâches en blocs de 25 minutes (technique Pomodoro). Applique la règle des 2 minutes : si une action prend moins de 2 minutes, fais-la tout de suite. Commence ta journée par la tâche la plus désagréable."},
+  estime: {titre:"Estime de soi", contenu:"Note chaque jour 3 réussites ou choses dont tu es fier(ère), même petites, dans le Journal. Utilise l'exercice de restructuration cognitive (onglet TCC) dès qu'une pensée négative sur toi-même apparaît."},
+  habitudes: {titre:"Habitudes durables", contenu:"Choisis une seule nouvelle habitude simple à la fois. Ajoute-la dans l'onglet Habitudes et coche-la chaque jour. Vise une série de 21 jours avant d'en ajouter une autre."}
+};
+
+function renderProgramme(scores){
+  const order = Object.entries(scores).sort((a,b)=>a[1]-b[1]).map(e=>e[0]);
+  const p1 = order[0], p2 = order[1];
+  const progPrompt = "Peux-tu m'aider à avancer sur mon programme de cette semaine et me proposer une prochaine étape concrète ?";
+  const html = `
+    <h2>Mon programme (4 semaines)</h2>
+    <p class="section-intro">Pas de course : juste une priorité à la fois, pour avancer sans te disperser.</p>
+    <p class="muted">Généré à partir de ton profil du ${load('liven_profile',{date:''}).date}. Domaines à prioriser : <strong>${dimLabels[p1]}</strong> puis <strong>${dimLabels[p2]}</strong>.</p>
+    <h3>Semaine 1 — Prise de conscience</h3>
+    <p>Suivi quotidien de l'humeur (onglet Humeur) + une entrée de journal par jour. L'objectif est d'observer, sans te juger.</p>
+    <h3>Semaine 2 — Priorité : ${modules[p1].titre}</h3>
+    <p>${modules[p1].contenu}</p>
+    <h3>Semaine 3 — Priorité : ${modules[p2].titre}</h3>
+    <p>${modules[p2].contenu}</p>
+    <h3>Semaine 4 — Consolidation</h3>
+    <p>Garde les habitudes prises pendant les semaines précédentes. Refais le test de profil pour mesurer ton évolution et ajuste ton programme si besoin.</p>
+    <button class="ghost" onclick="goTo('test')">Refaire le test</button>
+    <button class="ghost" onclick="${livieOnclick(progPrompt)}">Discuter de mon programme avec Selah</button>
+  `;
+  document.getElementById('programme-content').innerHTML = html;
+}
+
+/* ---------- Humeur ---------- */
+document.querySelectorAll('.mood-emoji').forEach(el=>{
+  el.addEventListener('click', ()=>{
+    document.querySelectorAll('.mood-emoji').forEach(e=>e.classList.remove('selected'));
+    el.classList.add('selected');
+    el.dataset.selected = 'true';
+  });
+});
+function saveMood(){
+  const selected = document.querySelector('.mood-emoji.selected');
+  if(!selected){ alert('Choisis une humeur.'); return; }
+  const moods = load('liven_moods', []);
+  moods.push({date: todayStr(), value: parseInt(selected.dataset.v,10), note: document.getElementById('mood-note').value});
+  save('liven_moods', moods);
+  document.getElementById('mood-note').value='';
+  document.querySelectorAll('.mood-emoji').forEach(e=>e.classList.remove('selected'));
+  renderMoods();
+  renderOrientation();
+  renderMoodInsight();
+}
+function renderMoodInsight(){
+  const el = document.getElementById('humeur-insight');
+  if(!el) return;
+  const moods = load('liven_moods', []);
+  const tip = tipForDim('humeur');
+  if(!moods.length){
+    el.innerHTML = `<p class="muted" style="margin:0 0 10px 0;">Note ta première humeur pour commencer à voir des tendances ici.</p><p class="tip-source" style="margin:0;">💡 ${escapeHtml(tip.text)} — ${escapeHtml(tip.source)}</p>`;
+    return;
+  }
+  const recent = moods.slice(-5);
+  const avg = recent.reduce((s,m)=>s+m.value,0)/recent.length;
+  let msg;
+  if(avg <= 2.3) msg = "Ta moyenne des " + recent.length + " derniers relevés est plutôt basse (" + avg.toFixed(1) + "/5).";
+  else if(avg >= 4) msg = "Ta moyenne des " + recent.length + " derniers relevés est excellente (" + avg.toFixed(1) + "/5) !";
+  else msg = "Ta moyenne des " + recent.length + " derniers relevés est de " + avg.toFixed(1) + "/5.";
+  const prompt = "Peux-tu regarder l'évolution de mon humeur récente et me dire ce que tu en penses ?";
+  el.innerHTML = `
+    <p style="margin:0 0 8px 0;">${escapeHtml(msg)}</p>
+    <p class="tip-source" style="margin:0 0 10px 0;">💡 ${escapeHtml(tip.text)} — ${escapeHtml(tip.source)}</p>
+    <button class="ghost" onclick="${livieOnclick(prompt)}">En discuter avec Selah</button>
+  `;
+}
+function renderMoods(){
+  const moods = load('liven_moods', []);
+  const chart = document.getElementById('mood-chart');
+  const list = document.getElementById('mood-list');
+  if(moods.length===0){
+    chart.innerHTML=''; list.innerHTML = '<p class="empty">Aucune entrée pour le moment.</p>'; return;
+  }
+  const last = moods.slice(-14);
+  chart.innerHTML = '<div style="display:flex;align-items:flex-end;gap:4px;height:80px;margin-bottom:14px;">' +
+    last.map(m=>`<div title="${m.date}" style="flex:1;background:var(--primary);border-radius:4px 4px 0 0;height:${m.value*20}%;"></div>`).join('') +
+    '</div>';
+  list.innerHTML = [...moods].reverse().slice(0,10).map(m=>`
+    <div class="entry"><div class="date">${m.date} — ${['','😞','🙁','😐','🙂','😄'][m.value]}</div>${m.note?`<div>${escapeHtml(m.note)}</div>`:''}</div>
+  `).join('');
+}
+
+/* ---------- Journal ---------- */
+function saveJournal(){
+  const text = document.getElementById('journal-text').value.trim();
+  if(!text) return;
+  const entries = load('liven_journal', []);
+  entries.push({date: todayStr(), text});
+  save('liven_journal', entries);
+  document.getElementById('journal-text').value='';
+  renderJournal();
+  renderOrientation();
+  renderJournalNudge(text);
+}
+function renderJournalNudge(text){
+  const nudge = document.getElementById('journal-nudge');
+  nudge.style.display = 'block';
+  nudge.innerHTML = `<p class="muted" style="margin:0 0 8px 0;">Envie d'approfondir cette entrée avec Selah ?</p>
+    <button class="ghost" data-journal-text="${escapeHtml(text)}" onclick="discussJournalEntry(this)">Discuter de cette entrée avec Selah</button>`;
+}
+function discussJournalEntry(btn){
+  const fullText = btn.dataset.journalText;
+  const preview = fullText.length > 200 ? fullText.slice(0,200) + '…' : fullText;
+  goToLivieWithPrompt('Je viens d\'écrire dans mon journal : "' + preview + '". Tu peux m\'aider à y réfléchir ?');
+}
+function renderJournal(){
+  const entries = load('liven_journal', []);
+  const list = document.getElementById('journal-list');
+  list.innerHTML = entries.length ? [...entries].reverse().map(e=>`
+    <div class="entry"><div class="date">${e.date}</div><div>${escapeHtml(e.text)}</div></div>
+  `).join('') : '<p class="empty">Aucune entrée pour le moment.</p>';
+}
+
+/* ---------- TCC ---------- */
+function saveTcc(){
+  const situation = document.getElementById('tcc-situation').value.trim();
+  const pensee = document.getElementById('tcc-pensee').value.trim();
+  if(!situation || !pensee){ alert('Renseigne au moins la situation et la pensée automatique.'); return; }
+  const entry = {
+    date: todayStr(),
+    situation,
+    pensee,
+    emotion: document.getElementById('tcc-emotion').value.trim(),
+    pour: document.getElementById('tcc-pour').value.trim(),
+    contre: document.getElementById('tcc-contre').value.trim(),
+    alternative: document.getElementById('tcc-alternative').value.trim(),
+  };
+  const entries = load('liven_tcc', []);
+  entries.push(entry);
+  save('liven_tcc', entries);
+  ['tcc-situation','tcc-pensee','tcc-emotion','tcc-pour','tcc-contre','tcc-alternative'].forEach(id=>document.getElementById(id).value='');
+  renderTcc();
+}
+function renderTcc(){
+  const entries = load('liven_tcc', []);
+  const list = document.getElementById('tcc-list');
+  list.innerHTML = entries.length ? [...entries].reverse().map(e=>`
+    <div class="entry">
+      <div class="date">${e.date}</div>
+      <div><strong>Situation :</strong> ${escapeHtml(e.situation)}</div>
+      <div><strong>Pensée automatique :</strong> ${escapeHtml(e.pensee)}</div>
+      ${e.emotion?`<div><strong>Émotion :</strong> ${escapeHtml(e.emotion)}</div>`:''}
+      ${e.alternative?`<div><strong>Pensée alternative :</strong> ${escapeHtml(e.alternative)}</div>`:''}
+    </div>
+  `).join('') : '<p class="empty">Aucun exercice enregistré pour le moment.</p>';
+}
+
+/* ---------- Habitudes ---------- */
+function addHabit(){
+  const name = document.getElementById('habit-name').value.trim();
+  if(!name) return;
+  const habits = load('liven_habits', []);
+  habits.push({name, dates:[]});
+  save('liven_habits', habits);
+  document.getElementById('habit-name').value='';
+  renderHabits();
+  renderHabitsInsight();
+}
+function toggleHabitToday(idx){
+  const habits = load('liven_habits', []);
+  const t = todayStr();
+  const i = habits[idx].dates.indexOf(t);
+  if(i>=0) habits[idx].dates.splice(i,1); else habits[idx].dates.push(t);
+  save('liven_habits', habits);
+  renderHabits();
+  renderOrientation();
+  renderHabitsInsight();
+}
+function renderHabitsInsight(){
+  const el = document.getElementById('habitudes-insight');
+  if(!el) return;
+  const habits = load('liven_habits', []);
+  const tip = tipForDim('habitudes');
+  if(!habits.length){
+    el.innerHTML = `<p class="muted" style="margin:0 0 10px 0;">Ajoute ta première habitude ci-dessus pour démarrer.</p><p class="tip-source" style="margin:0;">💡 ${escapeHtml(tip.text)} — ${escapeHtml(tip.source)}</p>`;
+    return;
+  }
+  const best = Math.max(...habits.map(h=>computeStreak(h.dates)));
+  const msg = best > 0 ? ("Ta meilleure série en cours est de " + best + " jour(s). Continue !") : "Aucune série en cours pour l'instant : coche une habitude aujourd'hui pour démarrer.";
+  const prompt = "Peux-tu m'aider à tenir mes habitudes plus régulièrement ?";
+  el.innerHTML = `
+    <p style="margin:0 0 8px 0;">${escapeHtml(msg)}</p>
+    <p class="tip-source" style="margin:0 0 10px 0;">💡 ${escapeHtml(tip.text)} — ${escapeHtml(tip.source)}</p>
+    <button class="ghost" onclick="${livieOnclick(prompt)}">En discuter avec Selah</button>
+  `;
+}
+function computeStreak(dates){
+  let streak = 0;
+  let d = new Date();
+  while(dates.includes(d.toISOString().slice(0,10))){
+    streak++;
+    d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+function renderHabits(){
+  const habits = load('liven_habits', []);
+  const list = document.getElementById('habit-list');
+  const t = todayStr();
+  list.innerHTML = habits.length ? habits.map((h,i)=>`
+    <div class="habit">
+      <div>
+        <div>${escapeHtml(h.name)}</div>
+        <div class="streak">🔥 série de ${computeStreak(h.dates)} jour(s)</div>
+      </div>
+      <button class="${h.dates.includes(t)?'primary':'ghost'}" onclick="toggleHabitToday(${i})">${h.dates.includes(t)?"Fait aujourd'hui ✓":'Marquer fait'}</button>
+    </div>
+  `).join('') : '<p class="empty">Ajoute ta première habitude ci-dessus.</p>';
+}
+
+/* ---------- Réflexion ---------- */
+const prompts = [
+  "Quelle pensée occupe le plus ton esprit aujourd'hui ?",
+  "Quelle émotion as-tu ressentie le plus fortement récemment, et qu'est-ce qui l'a déclenchée ?",
+  "Si un(e) ami(e) vivait exactement ta situation, que lui dirais-tu ?",
+  "Quelle est une preuve qui contredit ta pensée négative la plus fréquente ?",
+  "Qu'as-tu évité de faire cette semaine, et pourquoi ?",
+  "Quelle petite victoire as-tu eue aujourd'hui, même minime ?",
+  "Qu'est-ce qui te ferait te sentir un peu mieux là, maintenant ?",
+  "Quelle habitude aimerais-tu ancrer dans ta vie, et pourquoi celle-là ?",
+  "Quand t'es-tu senti(e) fier(ère) de toi récemment ?",
+  "Quelle croyance sur toi-même aimerais-tu remettre en question ?",
+  "Qu'est-ce qui t'empêche de commencer la tâche que tu repousses ?",
+  "Comment décrirais-tu ta relation avec toi-même en ce moment ?",
+  "Quel besoin n'est pas comblé en ce moment dans ta vie ?",
+  "Que ferais-tu différemment si tu avais moins peur du jugement ?",
+  "Quelle est une chose dont tu peux lâcher-prise aujourd'hui ?"
+];
+function newPrompt(){
+  const p = prompts[Math.floor(Math.random()*prompts.length)];
+  document.getElementById('reflexion-prompt').textContent = p;
+  document.getElementById('reflexion-prompt').dataset.current = p;
+}
+function saveReflexion(){
+  const text = document.getElementById('reflexion-text').value.trim();
+  if(!text) return;
+  const entries = load('liven_reflexions', []);
+  entries.push({date: todayStr(), prompt: document.getElementById('reflexion-prompt').dataset.current || '', text});
+  save('liven_reflexions', entries);
+  document.getElementById('reflexion-text').value='';
+  renderReflexions();
+  renderReflexionNudge(document.getElementById('reflexion-prompt').textContent, text);
+}
+function renderReflexionNudge(promptText, text){
+  const nudge = document.getElementById('reflexion-nudge');
+  if(!nudge) return;
+  nudge.style.display = 'block';
+  const preview = text.length > 200 ? text.slice(0,200) + '…' : text;
+  const askText = "Je viens de répondre à la question \"" + promptText + "\" par : \"" + preview + "\". Tu peux m'aider à approfondir ?";
+  nudge.innerHTML = `<p class="muted" style="margin:0 0 8px 0;">Envie d'approfondir cette réflexion avec Selah ?</p>
+    <button class="ghost" onclick="${livieOnclick(askText)}">Discuter de cette réflexion avec Selah</button>`;
+}
+function renderReflexions(){
+  const entries = load('liven_reflexions', []);
+  const list = document.getElementById('reflexion-list');
+  list.innerHTML = entries.length ? [...entries].reverse().map(e=>`
+    <div class="entry"><div class="date">${e.date}</div><div class="muted">${escapeHtml(e.prompt)}</div><div>${escapeHtml(e.text)}</div></div>
+  `).join('') : '<p class="empty">Aucune réflexion enregistrée pour le moment.</p>';
+}
+
+/* ---------- Banque de conseils ---------- */
+const tips = [
+  {dim:"humeur", text:"Note 3 choses pour lesquelles tu es reconnaissant(e) chaque soir — ça recentre l'attention sur ce qui va bien.", source:"Inspiré de \"The Gifts of Imperfection\" — Brené Brown"},
+  {dim:"humeur", text:"Mets un mot précis sur ce que tu ressens plutôt que \"je vais mal\" : nommer une émotion aide déjà à la réguler.", source:"Inspiré de \"Permission to Feel\" — Marc Brackett"},
+  {dim:"humeur", text:"Quand le moral baisse, bouge ton corps 10 minutes, même une simple marche : l'activité physique agit directement sur l'humeur.", source:"Inspiré de \"Spark\" — John Ratey"},
+  {dim:"humeur", text:"Limite les écrans et l'actualité anxiogène en soirée pour protéger ton sommeil, et donc ton humeur du lendemain.", source:"Inspiré de \"Why We Sleep\" — Matthew Walker"},
+  {dim:"humeur", text:"Observe une émotion difficile comme une vague qui monte puis redescend, sans chercher à la combattre.", source:"Inspiré de la pleine conscience — Jon Kabat-Zinn"},
+  {dim:"humeur", text:"Écris ce qui te préoccupe avant de dormir : ça vide le mental et réduit les ruminations nocturnes.", source:"Inspiré de \"Getting Things Done\" — David Allen"},
+  {dim:"humeur", text:"Souris intentionnellement quelques secondes, même sans raison : ton cerveau capte aussi les signaux du visage.", source:"Inspiré des recherches sur le feedback facial"},
+  {dim:"humeur", text:"Accueille l'échec comme une information sur la situation, pas comme un jugement sur qui tu es.", source:"Inspiré de \"Mindset\" — Carol Dweck"},
+  {dim:"humeur", text:"Autorise-toi une vraie pause sans culpabiliser : le repos fait partie de la performance, pas son contraire.", source:"Inspiré de \"Rest\" — Alex Soojung-Kim Pang"},
+  {dim:"humeur", text:"Parle-toi comme tu parlerais à un ami qui traverse la même chose que toi.", source:"Inspiré de \"Self-Compassion\" — Kristin Neff"},
+  {dim:"procrastination", text:"Règle des 2 minutes : si une tâche prend moins de 2 minutes, fais-la immédiatement plutôt que de la reporter.", source:"Inspiré de \"Getting Things Done\" — David Allen"},
+  {dim:"procrastination", text:"Attaque la tâche la plus désagréable de ta journée en premier, tant que ton énergie est encore fraîche.", source:"Inspiré de \"Eat That Frog!\" — Brian Tracy"},
+  {dim:"procrastination", text:"Découpe ton travail en blocs de 25 minutes avec une vraie pause entre chaque : la limite de temps rend le démarrage moins intimidant.", source:"Technique Pomodoro — Francesco Cirillo"},
+  {dim:"procrastination", text:"Réduis la tâche à sa plus petite version possible (\"juste ouvrir le document\") pour vaincre la résistance du démarrage.", source:"Inspiré de \"Atomic Habits\" — James Clear"},
+  {dim:"procrastination", text:"Identifie ce que tu évites vraiment et pourquoi : la procrastination cache souvent une peur (échec, jugement, ennui).", source:"Inspiré de \"The Now Habit\" — Neil Fiore"},
+  {dim:"procrastination", text:"Fixe une intention précise : \"Je ferai X à telle heure, à tel endroit\" plutôt qu'un vague \"plus tard\".", source:"Inspiré des travaux de Peter Gollwitzer, popularisés par \"Atomic Habits\""},
+  {dim:"procrastination", text:"Réduis une friction avant de commencer : prépare tes affaires ou ouvre le fichier la veille.", source:"Inspiré de \"Atomic Habits\" — James Clear"},
+  {dim:"procrastination", text:"Autorise-toi un premier jet imparfait : la perfection peut attendre la relecture.", source:"Inspiré de \"Bird by Bird\" — Anne Lamott"},
+  {dim:"procrastination", text:"Mets ton téléphone hors de vue pendant tes sessions de travail : sa simple présence capte une partie de ton attention.", source:"Inspiré de \"Indistractable\" — Nir Eyal"},
+  {dim:"procrastination", text:"Récompense-toi tout de suite après une session de travail, même petitement : ça renforce l'association effort-plaisir.", source:"Inspiré de \"Atomic Habits\" — James Clear"},
+  {dim:"estime", text:"Note chaque jour une réussite, même minuscule : ton cerveau retient plus facilement ce que tu choisis de remarquer.", source:"Inspiré de \"The Gifts of Imperfection\" — Brené Brown"},
+  {dim:"estime", text:"Remplace \"je suis nul(le) en ça\" par \"je ne maîtrise pas encore ça\" : le mot \"encore\" ouvre une trajectoire de progrès.", source:"Inspiré de \"Mindset\" — Carol Dweck"},
+  {dim:"estime", text:"Face à une pensée négative sur toi-même, demande-toi : \"Est-ce un fait ou une interprétation ?\"", source:"Inspiré de la thérapie cognitive — Aaron Beck"},
+  {dim:"estime", text:"Liste 5 qualités ou compétences que tu as développées, pas celles que tu voudrais avoir.", source:"Inspiré de \"Self-Compassion\" — Kristin Neff"},
+  {dim:"estime", text:"Arrête de te comparer à la version \"montrée\" des autres en ligne : tu compares ton brouillon à leur montage final.", source:"Inspiré de \"Daring Greatly\" — Brené Brown"},
+  {dim:"estime", text:"Accepte un compliment simplement par un \"merci\", sans le minimiser ni le justifier.", source:"Pratique courante en travail sur l'estime de soi"},
+  {dim:"estime", text:"Distingue ce que tu as fait de qui tu es : un échec est un événement, pas une identité.", source:"Inspiré de \"Mindset\" — Carol Dweck"},
+  {dim:"estime", text:"Fixe-toi aujourd'hui un petit défi à ta portée : chaque petite victoire construit une preuve concrète de ta capacité.", source:"Inspiré de \"Atomic Habits\" — James Clear"},
+  {dim:"estime", text:"Écris-toi une note bienveillante, comme si tu réconfortais quelqu'un que tu aimes.", source:"Inspiré de \"Self-Compassion\" — Kristin Neff"},
+  {dim:"estime", text:"Rappelle-toi que le doute de soi visite tout le monde, même les gens que tu admires : ce n'est pas une preuve d'incompétence.", source:"Inspiré de \"The Gifts of Imperfection\" — Brené Brown"},
+  {dim:"habitudes", text:"Ancre ta nouvelle habitude à une habitude déjà existante : \"Après [habitude existante], je fais [nouvelle habitude].\"", source:"Habit stacking — \"Atomic Habits\", James Clear"},
+  {dim:"habitudes", text:"Rends l'habitude visible : place l'objet qui te la rappelle bien en évidence.", source:"Inspiré de \"Atomic Habits\" — James Clear"},
+  {dim:"habitudes", text:"Concentre-toi sur ne jamais rater deux fois d'affilée, plutôt que sur la perfection de la série.", source:"Inspiré de \"Atomic Habits\" — James Clear"},
+  {dim:"habitudes", text:"Commence plus petit que ce que tu penses nécessaire : 2 minutes valent mieux que 0 par découragement.", source:"Inspiré de \"Mini Habits\" — Stephen Guise"},
+  {dim:"habitudes", text:"Change d'abord l'identité : dis-toi \"je suis quelqu'un qui fait du sport\" plutôt que \"je dois faire du sport\".", source:"Inspiré de \"Atomic Habits\" — James Clear"},
+  {dim:"habitudes", text:"Rends ta série visible (calendrier, appli) : voir la chaîne grandir devient sa propre motivation.", source:"Technique de la \"chaîne\", popularisée par Jerry Seinfeld"},
+  {dim:"habitudes", text:"Aménage ton environnement pour rendre la bonne action plus facile que la mauvaise.", source:"Inspiré de \"Atomic Habits\" — James Clear"},
+  {dim:"habitudes", text:"Choisis un horaire fixe plutôt que \"quand j'aurai le temps\" : une habitude sans heure précise se dilue.", source:"Inspiré de \"The Power of Habit\" — Charles Duhigg"},
+  {dim:"habitudes", text:"Savoure consciemment la satisfaction juste après avoir tenu ta petite habitude, pour ancrer la récompense.", source:"Inspiré de \"Atomic Habits\" — James Clear"},
+  {dim:"habitudes", text:"Une seule nouvelle habitude à la fois : la volonté est une ressource limitée, ne la disperse pas.", source:"Inspiré de \"The Power of Habit\" — Charles Duhigg"}
+];
+
+function daysSinceEpoch(){ return Math.floor(Date.now() / 86400000); }
+function getTipOfDay(){
+  return tips[daysSinceEpoch() % tips.length];
+}
+function renderTipOfDay(){
+  const tip = getTipOfDay();
+  const compact = `
+    <span class="tip-dim-tag">${dimLabels[tip.dim]}</span>
+    <p class="tip-text">💡 ${escapeHtml(tip.text)}</p>
+    <p class="tip-source">${escapeHtml(tip.source)}</p>
+    <button class="ghost" onclick="goTo('conseils')">Voir tous les conseils →</button>
+    <button class="ghost" onclick="goTo('reflexion')">En faire une réflexion →</button>
+  `;
+  document.getElementById('tip-of-day-home').innerHTML = compact;
+  const full = document.getElementById('tip-of-day-full');
+  if(full){
+    const prompt = "Peux-tu m'aider à mettre en pratique ce conseil aujourd'hui : \"" + tip.text + "\" ?";
+    full.innerHTML = `
+      <span class="tip-dim-tag">Conseil du jour · ${dimLabels[tip.dim]}</span>
+      <p class="tip-text">💡 ${escapeHtml(tip.text)}</p>
+      <p class="tip-source">${escapeHtml(tip.source)}</p>
+      <button class="ghost" onclick="${livieOnclick(prompt)}">Approfondir avec Selah</button>
+    `;
+  }
+}
+
+function getFavoris(){ return load('liven_favoris_conseils', []); }
+function toggleFavori(idx){
+  let fav = getFavoris();
+  const i = fav.indexOf(idx);
+  if(i>=0) fav.splice(i,1); else fav.push(idx);
+  save('liven_favoris_conseils', fav);
+  renderTipsList();
+  renderFavoris();
+}
+let currentDimFilter = 'tous';
+function setDimFilter(dim){
+  currentDimFilter = dim;
+  renderTipsList();
+}
+function renderDimFilters(){
+  const dims = ['tous','humeur','procrastination','estime','habitudes'];
+  document.getElementById('dim-filters').innerHTML = dims.map(d=>`
+    <button class="${currentDimFilter===d?'active':''}" onclick="setDimFilter('${d}')">${d==='tous'?'Tous':dimLabels[d]}</button>
+  `).join('');
+}
+function renderTipsList(){
+  renderDimFilters();
+  const fav = getFavoris();
+  const list = document.getElementById('tips-list');
+  const filtered = tips.map((t,i)=>({...t, idx:i})).filter(t=>currentDimFilter==='tous' || t.dim===currentDimFilter);
+  list.innerHTML = filtered.map(t=>`
+    <div class="tip-row">
+      <button class="tip-fav-btn" onclick="toggleFavori(${t.idx})" title="Sauvegarder">${fav.includes(t.idx)?'⭐':'☆'}</button>
+      <span class="tip-dim-tag">${dimLabels[t.dim]}</span>
+      <p class="tip-text">${escapeHtml(t.text)}</p>
+      <p class="tip-source">${escapeHtml(t.source)}</p>
+    </div>
+  `).join('');
+}
+function renderFavoris(){
+  const fav = getFavoris();
+  const el = document.getElementById('tips-favoris');
+  if(!fav.length){ el.innerHTML = '<p class="empty">Clique sur ☆ à côté d\'un conseil pour le garder ici.</p>'; return; }
+  el.innerHTML = fav.map(idx=>{
+    const t = tips[idx];
+    if(!t) return '';
+    return `<div class="tip-row"><span class="tip-dim-tag">${dimLabels[t.dim]}</span><p class="tip-text">${escapeHtml(t.text)}</p><p class="tip-source">${escapeHtml(t.source)}</p></div>`;
+  }).join('');
+}
+
+/* ---------- Orientation : "que faire maintenant ?" ---------- */
+function goToLivieWithPrompt(text){
+  goTo('livie');
+  const input = document.getElementById('chat-input');
+  if(input) input.value = text;
+}
+function renderOrientation(){
+  const card = document.getElementById('orientation-card');
+  if(!card) return;
+  const profile = load('liven_profile', null);
+  const moods = load('liven_moods', []);
+  const journal = load('liven_journal', []);
+  const habits = load('liven_habits', []);
+  const today = todayStr();
+
+  if(!profile){
+    card.innerHTML = `
+      <div class="card">
+        <h3>👉 Ton prochain pas</h3>
+        <p>Tu n'as pas encore fait le test de profil : c'est la meilleure façon de démarrer, ça prend 2 minutes et ça débloque un programme sur-mesure.</p>
+        <button class="primary" onclick="goTo('test')">Faire le test maintenant →</button>
+      </div>
+    `;
+    return;
+  }
+
+  const order = Object.entries(profile.scores).sort((a,b)=>a[1]-b[1]).map(e=>e[0]);
+  const priorite = order[0];
+  const moodToday = moods.find(m=>m.date===today);
+  const recentMoods = moods.slice(-3);
+  const avgRecent = recentMoods.length ? recentMoods.reduce((s,m)=>s+m.value,0)/recentMoods.length : null;
+  const lastJournalDate = journal.length ? journal[journal.length-1].date : null;
+  const daysSinceJournal = lastJournalDate ? Math.floor((new Date(today)-new Date(lastJournalDate))/86400000) : null;
+  const hasActiveHabit = habits.some(h=>computeStreak(h.dates) > 0);
+
+  let title, message, ctaLabel, ctaAction;
+
+  if(!moodToday){
+    title = "👉 Ton prochain pas";
+    message = "Tu n'as pas encore noté ton humeur aujourd'hui. Ça prend 5 secondes et ça aide Selah à mieux te suivre.";
+    ctaLabel = "Noter mon humeur";
+    ctaAction = "goTo('humeur')";
+  } else if(avgRecent !== null && avgRecent <= 2.3){
+    title = "💬 Ton humeur semble en baisse";
+    message = "Tes dernières humeurs notées sont plutôt basses. Envie d'en parler avec Selah, ou de tenter un exercice TCC pour prendre du recul ?";
+    ctaLabel = "Discuter avec Selah";
+    ctaAction = "goToLivieWithPrompt('Mon humeur est plutôt basse ces derniers jours, tu peux m\\'aider à y voir plus clair ?')";
+  } else if(daysSinceJournal === null || daysSinceJournal >= 3){
+    title = "📝 Ça fait un moment...";
+    message = daysSinceJournal===null ? "Tu n'as pas encore écrit dans ton journal. Même 2 lignes suffisent pour commencer." : `Ta dernière entrée de journal remonte à ${daysSinceJournal} jours. Une petite entrée aujourd'hui ?`;
+    ctaLabel = "Ouvrir mon journal";
+    ctaAction = "goTo('journal')";
+  } else if(!hasActiveHabit){
+    title = "🔥 Priorité de la semaine : " + dimLabels[priorite];
+    message = modules[priorite].contenu;
+    ctaLabel = "Voir mon programme complet";
+    ctaAction = "goTo('programme')";
+  } else {
+    title = "✅ Tu es sur la bonne voie";
+    message = "Humeur suivie, journal à jour, habitude en cours : continue comme ça. Envie d'un conseil du jour ou d'un échange avec Selah ?";
+    ctaLabel = "Voir le conseil du jour";
+    ctaAction = "goTo('conseils')";
+  }
+
+  card.innerHTML = `
+    <div class="card">
+      <h3>${title}</h3>
+      <p>${message}</p>
+      <button class="primary" onclick="${ctaAction}">${ctaLabel}</button>
+    </div>
+  `;
+}
+
+/* ---------- Réglages / rappels quotidiens ---------- */
+function renderReminderSettings(){
+  const time = localStorage.getItem('liven_reminder_time') || '';
+  const timeInput = document.getElementById('reminder-time');
+  if(timeInput) timeInput.value = time;
+  const status = document.getElementById('reminder-status');
+  if(!status) return;
+  if(!('Notification' in window)){
+    status.textContent = "Ton navigateur ne supporte pas les notifications.";
+    return;
+  }
+  if(Notification.permission === 'granted' && time){
+    status.textContent = 'Rappel actif chaque jour à ' + time + ' (tant que cet onglet est ouvert dans le navigateur).';
+  } else if(Notification.permission === 'denied'){
+    status.textContent = 'Notifications bloquées dans ton navigateur : autorise-les dans les réglages du site pour activer les rappels.';
+  } else {
+    status.textContent = "Aucun rappel actif pour l'instant.";
+  }
+}
+async function enableReminder(){
+  const time = document.getElementById('reminder-time').value;
+  if(!time){ alert('Choisis une heure.'); return; }
+  if(!('Notification' in window)){ alert('Ton navigateur ne supporte pas les notifications.'); return; }
+  const perm = await Notification.requestPermission();
+  if(perm !== 'granted'){ renderReminderSettings(); return; }
+  localStorage.setItem('liven_reminder_time', time);
+  save('liven_reminder_time', time);
+  renderReminderSettings();
+}
+function disableReminder(){
+  localStorage.removeItem('liven_reminder_time');
+  save('liven_reminder_time', '');
+  renderReminderSettings();
+}
+function checkReminder(){
+  const time = localStorage.getItem('liven_reminder_time');
+  if(!time || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const now = new Date();
+  const hhmm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  const lastFired = localStorage.getItem('liven_last_reminder');
+  if(hhmm === time && lastFired !== todayStr()){
+    new Notification('🕊️ Selah', { body: "Petit rappel : prends une minute pour noter ton humeur ou écrire dans ton journal." });
+    localStorage.setItem('liven_last_reminder', todayStr());
+  }
+}
+
+/* ---------- Export ---------- */
+function exportData(){
+  const data = {
+    profil: load('liven_profile', null),
+    humeur: load('liven_moods', []),
+    journal: load('liven_journal', []),
+    tcc: load('liven_tcc', []),
+    habitudes: load('liven_habits', []),
+    reflexions: load('liven_reflexions', []),
+    exporte_le: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mon-programme-bien-etre-' + todayStr() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportPdf(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const marginX = 15;
+  let y = 18;
+  const lineHeight = 6;
+  const pageHeight = doc.internal.pageSize.getHeight();
+
+  function addLine(text, opts={}){
+    if(opts.gap) y += opts.gap;
+    if(y > pageHeight - 15){ doc.addPage(); y = 18; }
+    if(opts.size) doc.setFontSize(opts.size); else doc.setFontSize(11);
+    doc.setFont(undefined, opts.bold ? 'bold' : 'normal');
+    const wrapped = doc.splitTextToSize(text, 180);
+    doc.text(wrapped, marginX, y);
+    y += lineHeight * wrapped.length;
+  }
+
+  addLine('Bilan Selah', {size:18, bold:true});
+  addLine('Généré le ' + new Date().toLocaleDateString('fr-FR'), {size:10});
+
+  const profile = load('liven_profile', null);
+  addLine('Profil', {size:14, bold:true, gap:6});
+  if(profile){
+    Object.entries(profile.scores).forEach(([dim,val])=>{
+      addLine(dimLabels[dim] + ' : ' + val + '/100');
+    });
+  } else {
+    addLine("Test de profil non encore réalisé.");
+  }
+
+  const moods = load('liven_moods', []);
+  addLine('Humeur', {size:14, bold:true, gap:6});
+  if(moods.length){
+    const recent = moods.slice(-7);
+    const avg = recent.reduce((s,m)=>s+m.value,0)/recent.length;
+    addLine('Moyenne des ' + recent.length + ' derniers relevés : ' + avg.toFixed(1) + '/5.');
+  } else {
+    addLine("Aucune humeur enregistrée pour l'instant.");
+  }
+
+  const habits = load('liven_habits', []);
+  addLine('Habitudes', {size:14, bold:true, gap:6});
+  if(habits.length){
+    habits.forEach(h=>addLine('- ' + h.name + ' : série actuelle de ' + computeStreak(h.dates) + ' jour(s).'));
+  } else {
+    addLine("Aucune habitude suivie pour l'instant.");
+  }
+
+  const journal = load('liven_journal', []);
+  addLine('Journal', {size:14, bold:true, gap:6});
+  addLine(journal.length + ' entrée(s) enregistrée(s) au total.');
+
+  const tcc = load('liven_tcc', []);
+  addLine('Exercices TCC', {size:14, bold:true, gap:6});
+  addLine(tcc.length + ' exercice(s) de restructuration cognitive enregistré(s).');
+
+  if(profile){
+    const order = Object.entries(profile.scores).sort((a,b)=>a[1]-b[1]).map(e=>e[0]);
+    addLine('Programme en cours', {size:14, bold:true, gap:6});
+    addLine('Priorités : ' + dimLabels[order[0]] + ' puis ' + dimLabels[order[1]] + '.');
+  }
+
+  doc.save('bilan-selah-' + todayStr() + '.pdf');
+}
+
+/* ---------- Statistiques ---------- */
+function renderStats(){
+  const el = document.getElementById('stats-content');
+  if(!el) return;
+  const moods = load('liven_moods', []);
+  const habits = load('liven_habits', []);
+  const journal = load('liven_journal', []);
+
+  if(!moods.length && !habits.length){
+    el.innerHTML = '<p class="empty">Note quelques humeurs et habitudes pour voir tes statistiques apparaître ici.</p>';
+    return;
+  }
+
+  let html = '';
+
+  // Tendance hebdomadaire de l'humeur (4 dernières semaines)
+  if(moods.length){
+    const byWeek = {};
+    moods.forEach(m=>{
+      const d = new Date(m.date);
+      const weekStart = new Date(d); weekStart.setDate(d.getDate() - d.getDay());
+      const key = weekStart.toISOString().slice(0,10);
+      (byWeek[key] = byWeek[key] || []).push(m.value);
+    });
+    const weeks = Object.keys(byWeek).sort().slice(-4);
+    html += '<div class="stat-block"><h3>Tendance d\'humeur (par semaine)</h3>';
+    weeks.forEach(w=>{
+      const vals = byWeek[w];
+      const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+      html += `<div class="bar-row"><div class="bar-label">${w}</div><div class="bar-track"><div class="bar-fill" style="width:${avg/5*100}%"></div></div><div class="bar-value">${avg.toFixed(1)}</div></div>`;
+    });
+    html += '</div>';
+  }
+
+  // Régularité des habitudes (30 derniers jours)
+  if(habits.length){
+    html += '<div class="stat-block"><h3>Régularité des habitudes (30 derniers jours)</h3>';
+    const today = new Date();
+    habits.forEach(h=>{
+      let count = 0;
+      for(let i=0;i<30;i++){
+        const d = new Date(today); d.setDate(today.getDate()-i);
+        if(h.dates.includes(d.toISOString().slice(0,10))) count++;
+      }
+      const pct = Math.round(count/30*100);
+      html += `<div class="bar-row"><div class="bar-label">${escapeHtml(h.name)}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><div class="bar-value">${pct}%</div></div>`;
+    });
+    html += '</div>';
+  }
+
+  // Corrélation humeur / habitudes tenues
+  if(moods.length >= 5 && habits.length){
+    const doneDays = new Set();
+    habits.forEach(h=>h.dates.forEach(d=>doneDays.add(d)));
+    const withHabit = moods.filter(m=>doneDays.has(m.date));
+    const withoutHabit = moods.filter(m=>!doneDays.has(m.date));
+    if(withHabit.length && withoutHabit.length){
+      const avgWith = withHabit.reduce((s,m)=>s+m.value,0)/withHabit.length;
+      const avgWithout = withoutHabit.reduce((s,m)=>s+m.value,0)/withoutHabit.length;
+      html += `<div class="stat-block"><h3>Humeur & habitudes</h3>
+        <div class="corr-row"><span>Jours avec au moins une habitude tenue</span><strong>${avgWith.toFixed(1)}/5</strong></div>
+        <div class="corr-row"><span>Autres jours</span><strong>${avgWithout.toFixed(1)}/5</strong></div>
+        <p class="muted" style="margin-top:8px;">${avgWith > avgWithout ? "Tes jours avec une habitude tenue semblent associés à une meilleure humeur." : "Pas de différence nette pour l'instant — continue à noter pour affiner."}</p>
+      </div>`;
+    }
+  }
+
+  html += `<div class="stat-block"><p class="muted">${journal.length} entrée(s) de journal au total.</p>
+    <button class="ghost" onclick="${livieOnclick('Peux-tu analyser mes statistiques (humeur, habitudes) et me donner ton avis ?')}">En discuter avec Selah</button>
+  </div>`;
+
+  el.innerHTML = html;
+}
+
+/* ---------- Livie (chat IA) ---------- */
+function renderChat(){
+  const history = load('liven_chat', []);
+  const win = document.getElementById('chat-window');
+  win.innerHTML = history.length
+    ? history.map(m=>`<div class="msg ${m.role}">${escapeHtml(m.content)}</div>`).join('')
+    : '<p class="empty">Dis bonjour à Selah pour commencer 🙂</p>';
+  win.scrollTop = win.scrollHeight;
+}
+
+function buildSystemPrompt(){
+  const profile = load('liven_profile', null);
+  const moods = load('liven_moods', []).slice(-5);
+  const journal = load('liven_journal', []).slice(-3);
+  const habits = load('liven_habits', []);
+  let ctx = "Tu es Selah, une IA d'accompagnement bienveillante intégrée à une appli de développement personnel du même nom. Le nom Selah vient des Psaumes et invite à s'arrêter pour réfléchir. Ton rôle n'est jamais de résoudre vite : tu invites d'abord à ralentir et à regarder la situation en face, avant toute suggestion d'action. Pose des questions ouvertes plutôt que de faire la leçon, dans l'esprit de la thérapie cognitivo-comportementale. Ton chaleureux, curieux, jamais pressé, jamais moralisateur. Réponses courtes (4-6 phrases max), en français. Tu n'es pas un professionnel de santé. Si l'utilisateur exprime une détresse sérieuse, des idées suicidaires ou un danger pour lui-même ou autrui, ne réponds pas normalement : encourage-le clairement à contacter le 3114 (numéro national de prévention du suicide, France, gratuit, 24/7) ou les urgences, avec bienveillance et sans détour.\n\n";
+  if(profile){
+    ctx += "Profil de l'utilisateur (0-100, plus haut = mieux) : " + Object.entries(profile.scores).map(([d,v])=>dimLabels[d]+": "+v).join(', ') + ".\n";
+  }
+  if(moods.length){
+    ctx += "Humeurs récentes : " + moods.map(m=>m.date+": "+m.value+"/5"+(m.note?" ("+m.note+")":"")).join(' | ') + ".\n";
+  }
+  if(journal.length){
+    ctx += "Derniers extraits de journal : " + journal.map(j=>j.date+": "+j.text.slice(0,140)).join(' | ') + ".\n";
+  }
+  if(habits.length){
+    ctx += "Habitudes suivies : " + habits.map(h=>h.name+" (série "+computeStreak(h.dates)+" j)").join(', ') + ".\n";
+  }
+  const tod = getTipOfDay();
+  ctx += "Conseil du jour proposé dans l'appli : \"" + tod.text + "\" (" + tod.source + "). Tu peux t'y référer naturellement si c'est pertinent dans la conversation.\n";
+  return ctx;
+}
+
+function toApiMessages(history){
+  // Anthropic API requires strict user/assistant alternation and no other roles.
+  const clean = history.filter(m=>m.role==='user' || m.role==='assistant');
+  const merged = [];
+  clean.forEach(m=>{
+    const last = merged[merged.length-1];
+    if(last && last.role===m.role){ last.content += '\n' + m.content; }
+    else { merged.push({role:m.role, content:m.content}); }
+  });
+  if(merged.length && merged[0].role!=='user') merged.shift();
+  return merged.slice(-16);
+}
+
+async function sendChat(){
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if(!text) return;
+  if(!currentSession){ alert('Connecte-toi pour discuter avec Selah.'); return; }
+
+  let history = load('liven_chat', []);
+  history.push({role:'user', content:text});
+  save('liven_chat', history);
+  input.value='';
+  renderChat();
+
+  history.push({role:'assistant', content:'…'});
+  renderChat();
+
+  try{
+    // La clé Anthropic ne vit plus jamais dans le navigateur : la fonction Netlify
+    // /.netlify/functions/chat la détient côté serveur et vérifie le jeton Supabase
+    // de l'utilisateur avant d'appeler l'API.
+    const res = await fetch('/.netlify/functions/chat', {
+      method:'POST',
+      headers:{
+        'content-type':'application/json',
+        'authorization': 'Bearer ' + currentSession.access_token
+      },
+      body: JSON.stringify({
+        system: buildSystemPrompt(),
+        messages: toApiMessages(history.slice(0,-1))
+      })
+    });
+    const data = await res.json();
+    history.pop();
+    if(!res.ok){
+      const errMsg = (data && data.error) ? data.error : ('Erreur '+res.status);
+      history.push({role:'error', content: 'Erreur : ' + errMsg});
+    } else {
+      const textBlock = Array.isArray(data.content) ? data.content.find(b=>b && b.type==='text') : null;
+      const reply = textBlock && textBlock.text
+        ? textBlock.text
+        : "(réponse vide — stop_reason: " + (data.stop_reason || 'inconnu') + ")";
+      history.push({role:'assistant', content: reply});
+    }
+  } catch(e){
+    history.pop();
+    history.push({role:'error', content:"Impossible de contacter Selah (connexion réseau). Détail : " + e.message});
+  }
+  save('liven_chat', history);
+  renderChat();
+}
+document.getElementById('chat-input').addEventListener('keydown', function(e){
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); }
+});
+
+/* ---------- Utils ---------- */
+function escapeHtml(str){
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+// Construit un littéral JS entre quotes simples, sûr à insérer dans un template literal.
+function jsStr(str){
+  return "'" + String(str).replace(/\\/g,'\\\\').replace(/'/g,"\\'") + "'";
+}
+// Construit un attribut onclick="goToLivieWithPrompt(...)" en échappant proprement pour le HTML.
+function livieOnclick(promptText){
+  return escapeHtml('goToLivieWithPrompt(' + jsStr(promptText) + ')');
+}
+function tipForDim(dim){
+  const filtered = tips.filter(t=>t.dim===dim);
+  return filtered[daysSinceEpoch() % filtered.length];
+}
+
+function toggleVerseSetting(){
+  const current = localStorage.getItem('liven_show_verse') === '1';
+  const next = current ? '0' : '1';
+  localStorage.setItem('liven_show_verse', next);
+  save('liven_show_verse', next);
+  renderVerseToggle();
+}
+function renderVerseToggle(){
+  const btn = document.getElementById('verse-toggle-btn');
+  if(!btn) return;
+  const on = localStorage.getItem('liven_show_verse') === '1';
+  btn.textContent = on ? '✓ Activée' : 'Activer';
+}
+
+/* ---------- Init de l'appli (appelée une fois connecté) ---------- */
+let reminderIntervalId = null;
+function initApp(){
+  const profile = load('liven_profile', null);
+  if(profile){
+    renderResultats(profile.scores);
+    renderProgramme(profile.scores);
+    document.getElementById('resultats').style.display='block';
+  }
+  newPrompt();
+  renderMoods();
+  renderJournal();
+  renderTcc();
+  renderHabits();
+  renderReflexions();
+  renderChat();
+  renderTipOfDay();
+  renderTipsList();
+  renderFavoris();
+  renderOrientation();
+  renderMoodInsight();
+  renderHabitsInsight();
+  renderStats();
+  renderReminderSettings();
+  renderVerseToggle();
+  renderGreeting();
+  renderSnapshot();
+  if(!reminderIntervalId){ reminderIntervalId = setInterval(checkReminder, 60000); }
+}
+
+/* ---------- Démarrage : session Supabase existante ? ---------- */
+(async function boot(){
+  if(SUPABASE_URL.includes('VOTRE-PROJET') || SUPABASE_ANON_KEY.includes('VOTRE_CLE')){
+    document.getElementById('auth-card-login').style.display = 'none';
+    document.getElementById('auth-card-setup').style.display = 'block';
+    return;
+  }
+  const { data } = await supa.auth.getSession();
+  if(data && data.session){
+    currentSession = data.session;
+    await onAuthenticated();
+  }
+  supa.auth.onAuthStateChange((event, session) => {
+    currentSession = session;
+  });
+})();
+</script>
+</body>
+</html>

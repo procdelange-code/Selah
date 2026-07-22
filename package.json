@@ -1,0 +1,9 @@
+{
+  "name": "selah",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Selah - appli de bien-etre (pause et reflexion)",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.0"
+  }
+}
