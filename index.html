@@ -42,6 +42,17 @@
   }
   header h1{margin:0 0 4px 0;font-size:2rem;font-style:italic;}
   header p{margin:0;opacity:.75;font-size:.85rem;letter-spacing:.03em;}
+  .brand-logo{display:block;height:auto;max-width:100%;}
+  header .brand-logo{width:190px;margin:0 auto;}
+  .auth-card .brand-logo{width:190px;}
+  @keyframes selah-write-on{
+    from{clip-path:inset(0 100% 0 0);}
+    to{clip-path:inset(0 0 0 0);}
+  }
+  .brand-logo{animation:selah-write-on 1.4s cubic-bezier(.65,.05,.36,1) both;}
+  @media (prefers-reduced-motion: reduce){
+    .brand-logo{animation:none;}
+  }
   nav{
     display:flex;
     flex-wrap:wrap;
@@ -233,7 +244,7 @@
 
 <div id="auth-screen">
   <div class="auth-card" id="auth-card-login">
-    <h1>🕊️ Selah</h1>
+    <h1><img class="brand-logo" src="assets/selah-logo.jpg" alt="Selah" width="1536" height="768"></h1>
     <p class="muted" style="margin-top:0;">Connecte-toi pour accéder à ton espace (accès sur invitation).</p>
     <label>Email</label>
     <input type="text" id="auth-email" placeholder="toi@exemple.com">
@@ -245,7 +256,7 @@
     <p class="muted" style="font-size:.78rem;margin-top:16px;">Pas encore de compte ? Demande une invitation à l'administrateur de l'appli.</p>
   </div>
   <div class="auth-card" id="auth-card-setup" style="display:none;">
-    <h1>🕊️ Selah</h1>
+    <h1><img class="brand-logo" src="assets/selah-logo.jpg" alt="Selah" width="1536" height="768"></h1>
     <p class="muted" style="margin-top:0;">Configuration à terminer avant de pouvoir se connecter.</p>
     <p style="font-size:.9rem;">Le projet Supabase n'est pas encore relié à cette appli (les valeurs <code class="small">SUPABASE_URL</code> / <code class="small">SUPABASE_ANON_KEY</code> sont toujours des exemples dans le code).</p>
     <p style="font-size:.9rem;">Suis les étapes 1 à 3 du fichier <code class="small">GUIDE-DEPLOIEMENT.md</code> fourni avec le projet : créer le projet Supabase, exécuter le script SQL, puis coller tes deux clés dans <code class="small">index.html</code>.</p>
@@ -255,7 +266,7 @@
 <div id="app-shell">
 
 <header>
-  <h1>🕊️ Selah</h1>
+  <h1><img class="brand-logo" src="assets/selah-logo.jpg" alt="Selah" width="1536" height="768"></h1>
   <p>Pause. Réfléchis. Avance. — humeur, journal, TCC, habitudes &amp; réflexion</p>
 </header>
 
@@ -1339,7 +1350,7 @@ function checkReminder(){
   const hhmm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
   const lastFired = localStorage.getItem('liven_last_reminder');
   if(hhmm === time && lastFired !== todayStr()){
-    new Notification('🕊️ Selah', { body: "Petit rappel : prends une minute pour noter ton humeur ou écrire dans ton journal." });
+    new Notification('Selah', { body: "Petit rappel : prends une minute pour noter ton humeur ou écrire dans ton journal." });
     localStorage.setItem('liven_last_reminder', todayStr());
   }
 }
