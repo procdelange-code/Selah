@@ -217,7 +217,6 @@
   .breath-circle.inhale{transform:scale(1.15);}
   .breath-label{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.3rem;margin-bottom:6px;min-height:1.6em;}
   .pause-question{font-family:'Cormorant Garamond',serif;font-size:1.25rem;margin:20px 0;line-height:1.5;}
-  .pause-verse{font-style:italic;color:var(--accent);font-size:.95rem;margin:14px 0;border-left:2px solid var(--accent);padding-left:12px;text-align:left;}
   .pause-step{display:none;}
   .pause-step.visible{display:block;}
   #pause-close{position:absolute;top:20px;right:24px;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;}
@@ -287,7 +286,6 @@
 
     <div class="pause-step" id="pause-step-question">
       <p class="pause-question" id="pause-question-text"></p>
-      <p class="pause-verse" id="pause-verse-text" style="display:none;"></p>
       <textarea id="pause-answer" placeholder="(Facultatif) Note ce qui te vient…"></textarea>
       <br><br>
       <button class="btn-pause" onclick="pauseNextStep()">Continuer →</button>
@@ -538,11 +536,6 @@
       <button class="ghost" onclick="manualSync()">🔄 Synchroniser maintenant</button>
     </div>
     <div class="card">
-      <h3>🕊️ Pensée biblique pendant la pause</h3>
-      <p class="muted">Le nom "Selah" vient des Psaumes et invite à s'arrêter. Si tu le souhaites, une courte pensée biblique (traduction Segond 1910, domaine public) peut s'afficher pendant le rituel de pause. Désactivé par défaut.</p>
-      <button class="ghost" onclick="toggleVerseSetting()" id="verse-toggle-btn"></button>
-    </div>
-    <div class="card">
       <h3>🔔 Rappel quotidien</h3>
       <p class="muted">Reçois une notification à une heure fixe pour penser à noter ton humeur ou écrire dans ton journal. Fonctionne tant que cet onglet Selah reste ouvert dans ton navigateur (ce n'est pas une notification push qui arrive appli fermée).</p>
       <label>Heure du rappel</label>
@@ -600,13 +593,6 @@ async function onAuthenticated(){
 }
 
 /* ---------- Rituel de pause ---------- */
-const verses = [
-  { text: "Arrête-toi, et sache que je suis Dieu.", ref: "Psaume 46.10 (Segond 1910)" },
-  { text: "C'est en toi, Éternel, que je cherche un refuge.", ref: "Psaume 71.1 (Segond 1910)" },
-  { text: "Recommande ton sort à l'Éternel, et il te soutiendra.", ref: "Psaume 55.23 (Segond 1910)" },
-  { text: "Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos.", ref: "Matthieu 11.28 (Segond 1910)" },
-  { text: "L'Éternel est mon berger : je ne manquerai de rien.", ref: "Psaume 23.1 (Segond 1910)" }
-];
 let breathTimer = null;
 let breathCount = 0;
 function logPause(){
@@ -647,14 +633,6 @@ function showPauseQuestion(){
   document.getElementById('pause-question-text').textContent = q;
   document.getElementById('pause-question-text').dataset.current = q;
   document.getElementById('pause-answer').value = '';
-  const verseEl = document.getElementById('pause-verse-text');
-  if(localStorage.getItem('liven_show_verse') === '1'){
-    const v = verses[Math.floor(Math.random()*verses.length)];
-    verseEl.textContent = '« ' + v.text + ' » — ' + v.ref;
-    verseEl.style.display = 'block';
-  } else {
-    verseEl.style.display = 'none';
-  }
 }
 function pauseNextStep(){
   const answer = document.getElementById('pause-answer').value.trim();
@@ -754,7 +732,7 @@ function todayStr(){ return new Date().toISOString().slice(0,10); }
    Chaque clé liven_* est répliquée dans la table app_data (user_id, key, value, updated_at).
    Le localStorage reste la copie "rapide" utilisée par toute l'appli ; Supabase sert de sauvegarde
    et de pont entre appareils. */
-const SYNCED_KEYS = ['liven_profile','liven_moods','liven_journal','liven_tcc','liven_habits','liven_reflexions','liven_chat','liven_favoris_conseils','liven_reminder_time','liven_show_verse','liven_pauses'];
+const SYNCED_KEYS = ['liven_profile','liven_moods','liven_journal','liven_tcc','liven_habits','liven_reflexions','liven_chat','liven_favoris_conseils','liven_reminder_time','liven_pauses'];
 
 async function syncPush(key, value){
   if(!currentSession || !SYNCED_KEYS.includes(key)) return;
@@ -1647,20 +1625,6 @@ function tipForDim(dim){
   return filtered[daysSinceEpoch() % filtered.length];
 }
 
-function toggleVerseSetting(){
-  const current = localStorage.getItem('liven_show_verse') === '1';
-  const next = current ? '0' : '1';
-  localStorage.setItem('liven_show_verse', next);
-  save('liven_show_verse', next);
-  renderVerseToggle();
-}
-function renderVerseToggle(){
-  const btn = document.getElementById('verse-toggle-btn');
-  if(!btn) return;
-  const on = localStorage.getItem('liven_show_verse') === '1';
-  btn.textContent = on ? '✓ Activée' : 'Activer';
-}
-
 /* ---------- Init de l'appli (appelée une fois connecté) ---------- */
 let reminderIntervalId = null;
 function initApp(){
@@ -1685,7 +1649,6 @@ function initApp(){
   renderHabitsInsight();
   renderStats();
   renderReminderSettings();
-  renderVerseToggle();
   renderGreeting();
   renderSnapshot();
   if(!reminderIntervalId){ reminderIntervalId = setInterval(checkReminder, 60000); }
