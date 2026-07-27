@@ -1,0 +1,66 @@
+<title>icon generator</title>
+<body style="margin:0;background:#fff;">
+<script>
+const COLORS = { lin:'#F3F0E6', sauge:'#8FA37E', terracotta:'#C98E5C' };
+
+function drawMark(ctx, size, opts){
+  opts = opts || {};
+  const scale = size / 96;
+  ctx.clearRect(0,0,size,size);
+  // background
+  ctx.fillStyle = COLORS.lin;
+  ctx.fillRect(0,0,size,size);
+
+  // shrink factor for maskable safe zone
+  const shrink = opts.maskable ? 0.62 : 1;
+  const cx0 = 48, cy0 = 52; // center of composition in 96-unit space
+  function tx(x){ return ( (x - cx0) * shrink + cx0 ) * scale; }
+  function ty(y){ return ( (y - cy0) * shrink + cy0 ) * scale; }
+
+  // calm wave
+  ctx.beginPath();
+  ctx.moveTo(tx(16), ty(62));
+  ctx.quadraticCurveTo(tx(48), ty(46), tx(80), ty(62));
+  ctx.strokeStyle = COLORS.sauge;
+  ctx.lineWidth = 5.5 * scale * shrink;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // glow
+  ctx.beginPath();
+  ctx.arc(tx(48), ty(42), 12*scale*shrink, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(201,142,92,0.16)';
+  ctx.fill();
+
+  // dot
+  ctx.beginPath();
+  ctx.arc(tx(48), ty(42), 6*scale*shrink, 0, Math.PI*2);
+  ctx.fillStyle = COLORS.terracotta;
+  ctx.fill();
+}
+
+function makeCanvas(size, opts){
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  drawMark(ctx, size, opts);
+  document.body.appendChild(c);
+  c.dataset.name = opts.name;
+  return c;
+}
+
+window.ICONS = {};
+[
+  {size:512, name:'icon-512'},
+  {size:192, name:'icon-192'},
+  {size:180, name:'apple-touch-icon'},
+  {size:32, name:'favicon-32'},
+  {size:16, name:'favicon-16'},
+  {size:512, name:'icon-maskable-512', maskable:true},
+].forEach(cfg=>{
+  const c = makeCanvas(cfg.size, cfg);
+  window.ICONS[cfg.name] = c.toDataURL('image/png');
+});
+document.title = 'ready';
+</script>
+</body>
